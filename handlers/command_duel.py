@@ -38,6 +38,10 @@ _FALLBACK_UNMUTE_PERMS = ChatPermissions(
 
 _IMMUNE_STATUSES = ("administrator", "creator")
 
+# «Читы»: если соперник — этот ник, он всегда побеждает в дуэли.
+_INVINCIBLE_USERNAME = "yanejettt"
+_INVINCIBLE_TAUNT = "Правда думаешь что можешь победить?)"
+
 _DUEL_INTROS = [
     "⚔️ Дуэль! {a} 🆚 {b}\nСходятся на десяти шагах... выстрел! 💥",
     "⚔️ Дуэль! {a} 🆚 {b}\nБарабан крутится, курок взведён... 🔫",
@@ -74,22 +78,26 @@ async def duel_cmd(message: Message):
     opponent = replied.from_user
 
     if opponent.is_bot:
-        await message.reply("С ботами не дуэлируются — у нас реакция быстрее 🤖")
+        await message.reply("Ты норм ?")
         return
     if opponent.id == challenger.id:
-        await message.reply("Дуэль с самим собой? Смело, но нет 🙃")
+        await message.reply("4:20 ты в игре ?")
         return
-
-    loser, winner = random.choice([(challenger, opponent), (opponent, challenger)])
 
     intro = random.choice(_DUEL_INTROS).format(
         a=_mention(challenger), b=_mention(opponent)
     )
 
+    if (opponent.username or "").casefold() == _INVINCIBLE_USERNAME:
+        loser, winner = challenger, opponent
+        intro += f"\n\n{_mention(opponent)}: «{_INVINCIBLE_TAUNT}»"
+    else:
+        loser, winner = random.choice([(challenger, opponent), (opponent, challenger)])
+
     if await _is_immune(message, loser.id):
         await message.answer(
-            f"{intro}\n\nПроигрывает {_mention(loser)}... но у админов "
-            f"дуэльный иммунитет 🛡 Победа за {_mention(winner)} — морально.",
+            f"{intro}\n\nПроигрывает {_mention(loser)}... но он админ) \n\n"
+            f"Как думаешь, останешься организатором дальше?)",
             parse_mode="HTML",
         )
         return
@@ -109,7 +117,7 @@ async def duel_cmd(message: Message):
     await message.answer(
         f"{intro}\n\n🏆 Побеждает {_mention(winner)}!\n"
         f"🤐 {_mention(loser)} молчит {MUTE_MINUTES} минут.\n"
-        f"Вернуть голос досрочно: <code>!анмут</code> (реплаем на его сообщение)",
+        f"Вернуть голос досрочно: <code>!анмут</code> (реплаем на его сообщение), но пусть лучше подумает",
         parse_mode="HTML",
     )
 
